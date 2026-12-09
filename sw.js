@@ -1,13 +1,22 @@
 // کش آفلاین. با تغییر هر فایل، شماره CACHE را زیاد کنید.
-const CACHE = 'solar-designer-v0-1';
+const CACHE = 'solar-designer-v1-1a';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'src/app/main.js', 'src/app/styles.css',
-  'src/database/idb.js', 'src/database/sqlite.js',
+  'src/database/idb.js', 'src/database/sqlite.js', 'src/database/open.js', 'src/database/db.js',
+  'src/database/schema.js', 'src/database/storage.js', 'src/database/adapters/sqljs.js',
+  'src/database/repositories/index.js', 'src/database/repositories/helpers.js',
+  'src/database/repositories/projects.js', 'src/database/repositories/pumps.js',
+  'src/database/repositories/motors.js', 'src/database/repositories/energy_systems.js',
+  'src/core/errors/errors.js', 'src/core/constants/enums.js', 'src/core/validation/checks.js',
   'assets/icons/icon-192.png', 'assets/icons/icon-512.png'
 ];
+// فایل‌های SQLite اختیاری‌اند: اگر هنوز دانلود نشده باشند، نصب Service Worker خراب نمی‌شود.
+const OPTIONAL = ['vendor/sql-wasm.js', 'vendor/sql-wasm.wasm'];
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then(async (c) => { await c.addAll(FILES); await Promise.allSettled(OPTIONAL.map((u) => c.add(u))); })
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
