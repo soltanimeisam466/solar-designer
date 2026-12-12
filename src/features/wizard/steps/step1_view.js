@@ -2,8 +2,8 @@ import { el } from '../../project/dom.js';
 import { createAutosaver } from '../../../core/utilities/autosaver.js';
 import { buildPatch, incompleteFields, FIELD_LABELS, FORM_FIELDS, NUMERIC_FIELDS } from './step1_model.js';
 import { parseLocaleNumber } from '../../../core/utilities/numbers.js';
+import { USAGE_TYPES, usageNote } from '../../../domain/project/usage_types.js';
 
-const USAGE_SUGGESTIONS = ['آبیاری کشاورزی', 'باغ', 'دامداری', 'آب شرب', 'سایر'];
 const UNITS = { latitude: '° (درجه)', longitude: '° (درجه)', altitude: 'm (متر)' };
 const HINTS = {
   latitude: 'درجهٔ اعشاری، از منفی ۹۰ تا مثبت ۹۰ (مثلاً 36.68)',
@@ -33,6 +33,23 @@ export function renderProjectInfoStep(container, { project, repos, setStatus, se
       errEls[name]);
   };
 
+  const usageField = () => {
+    const select = el('select', { id: 'f-usage_type', name: 'usage_type', 'data-testid': 'in-usage_type', 'aria-describedby': 'e-usage_type' },
+      el('option', { value: '', text: '— انتخاب کنید —' }),
+      USAGE_TYPES.map((u) => el('option', { value: u.value, text: u.value })));
+    // مقدار قدیمی که در فهرست نیست (مثلاً متن آزاد ذخیره‌شده قبلی) حذف نمی‌شود
+    const cur = saved.usage_type;
+    if (cur && !USAGE_TYPES.some((u) => u.value === cur)) select.append(el('option', { value: cur, text: `${cur} (مقدار قبلی)` }));
+    select.value = cur ?? '';
+    inputs.usage_type = select;
+    errEls.usage_type = el('p', { class: 'field-error', id: 'e-usage_type', role: 'alert', 'data-testid': 'err-usage_type' });
+    usageNoteEl = el('p', { class: 'warn', 'data-testid': 'usage-note', text: usageNote(cur) });
+    return el('div', { class: 'field' },
+      el('label', { for: 'f-usage_type', text: FIELD_LABELS.usage_type }),
+      el('div', { class: 'input-row' }, select), errEls.usage_type, usageNoteEl);
+  };
+  let usageNoteEl = null;
+
   const radios = ['simple', 'engineering'].map((v) => el('label', { class: 'radio' },
     el('input', { type: 'radio', name: 'user_level', value: v, checked: saved.user_level === v, 'data-testid': `level-${v}` }),
     v === 'simple' ? 'ساده (مناسب کاربر غیرمتخصص)' : 'مهندسی (نمایش همهٔ پارامترها)'));
@@ -43,8 +60,7 @@ export function renderProjectInfoStep(container, { project, repos, setStatus, se
     field('project_name'),
     field('customer', { optional: true }),
     field('location'),
-    el('datalist', { id: 'usage-list' }, USAGE_SUGGESTIONS.map((u) => el('option', { value: u }))),
-    field('usage_type', { list: 'usage-list' }),
+    usageField(),
     el('div', { class: 'row' }, field('latitude', { unit: UNITS.latitude, hint: HINTS.latitude, optional: true }), field('longitude', { unit: UNITS.longitude, hint: HINTS.longitude, optional: true })),
     field('altitude', { unit: UNITS.altitude, hint: HINTS.altitude, optional: true }),
     el('p', { class: 'muted', text: 'بدون مختصات، محاسبات وابسته به محل فقط به‌صورت مشروط قابل انجام است.' }),
@@ -91,7 +107,12 @@ export function renderProjectInfoStep(container, { project, repos, setStatus, se
     }
   });
 
-  const changed = () => { showErrors(buildPatch(readValues(), saved).errors); autosaver.touch(); };
+  const changed = () => {
+    showErrors(buildPatch(readValues(), saved).errors);
+    usageNoteEl.textContent = usageNote(inputs.usage_type.value);
+    autosaver.touch();
+  };
+  inputs.usage_type.addEventListener('change', changed);
   for (const f of FORM_FIELDS) if (f !== 'user_level') inputs[f].addEventListener('input', changed);
   for (const r of radios) r.querySelector('input').addEventListener('change', changed);
   for (const f of NUMERIC_FIELDS) {

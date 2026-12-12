@@ -6,20 +6,26 @@
   // مخزن جعلی درون‌حافظه‌ای فقط برای آزمون رابط کاربری؛ منطق واقعی پایگاه در آزمون‌های Node بررسی می‌شود.
   import { startApp } from '../../src/app/app.js';
   import { text } from '../../src/core/validation/checks.js';
+  import { PROJECT_RULES } from '../../src/domain/project/project_rules.js';
   let seq = 0, clock = 0; const rows = [];
   const now = () => new Date(Date.UTC(2026, 0, 1, 0, 0, clock++)).toISOString();
   const projects = {
     async list() { return [...rows].sort((a, b) => b.updated_at.localeCompare(a.updated_at) || b.id - a.id); },
-    async get(id) { return rows.find((r) => r.id === id) ?? null; },
+    async get(id) { const r = rows.find((x) => x.id === id); return r ? { ...r } : null; },
     async create(input) {
       const name = text('project_name', input.project_name, { required: true, max: 200 });
-      const r = { id: ++seq, project_name: name, customer: null, location: null, wizard_step: 1, created_at: now(), updated_at: now() };
+      const r = { id: ++seq, project_name: name, customer: null, location: null, latitude: null, longitude: null, altitude: null, usage_type: null, user_level: 'simple', wizard_step: 1, created_at: now(), updated_at: now() };
       rows.push(r); return r;
+    },
+    async update(id, patch) {
+      if (window.__failUpdate) throw new Error('disk full');
+      const clean = {}; for (const [k, v] of Object.entries(patch)) clean[k] = PROJECT_RULES[k](v);
+      const r = rows.find((x) => x.id === id); Object.assign(r, clean, { updated_at: now() }); window.__updates = (window.__updates ?? 0) + 1; return { ...r };
     },
     async setWizardStep(id, n) { if (window.__failStep) throw new Error('disk full'); rows.find((r) => r.id === id).wizard_step = n; return true; },
     async remove(id) { rows.splice(rows.findIndex((r) => r.id === id), 1); return true; }
   };
-  window.__failNext = false;
+  window.__rows = rows; window.__failNext = false;
   const getRepos = async () => { if (window.__failNext) { window.__failNext = false; throw new Error('SQLite نصب نشده'); } return { projects }; };
   startApp({ root: document.getElementById('app'), getRepos, getDb: async () => { throw new Error('not in harness'); } });
 </script></body></html>
