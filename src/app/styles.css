@@ -37,3 +37,14 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;overflow-x:auto}
 .dot.current{background:var(--accent);color:#000;font-weight:bold;border-color:var(--accent)}
 .step-title{font-size:1.05rem;margin:4px 0 8px}
 .wizard-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.step-form{display:block}
+.field{margin:10px 0;border:0;padding:0;min-width:0}
+.field label,.field legend{display:block;margin-bottom:4px;padding:0}
+.input-row{display:flex;align-items:center;gap:6px}
+.field input[type=text]{font:inherit;flex:1;min-width:0;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.field input[aria-invalid=true]{border-color:var(--danger)}
+.unit{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.hint{margin:2px 0 0;font-size:.8rem;color:var(--muted)}
+.field-error{color:var(--danger);font-size:.85rem;min-height:1.1em;margin:2px 0 0}
+.row{display:flex;gap:10px}.row>.field{flex:1;min-width:0}
+.radio{display:flex;align-items:center;gap:8px;min-height:44px}

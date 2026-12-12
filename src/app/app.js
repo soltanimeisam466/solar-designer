@@ -6,9 +6,16 @@ import { renderDiagnostics } from '../features/diagnostics/diagnostics_view.js';
 
 export function startApp({ root, getRepos, getDb }) {
   let token = 0;
-  startRouter((route) => {
+  let cleanup = null; // هر صفحه می‌تواند کاری ثبت کند که قبل از ترک صفحه اجرا شود (مثلاً ذخیرهٔ فرم)
+  startRouter(async (route) => {
     const t = ++token;
-    const ctx = { getRepos, getDb, navigate: (h) => { location.hash = h; }, replace: (h) => location.replace(h), isStale: () => t !== token };
+    const leaving = cleanup; cleanup = null;
+    if (leaving) { try { await leaving(); } catch { /* خطای ذخیره هنگام ترک صفحه، ورود به صفحهٔ بعد را متوقف نمی‌کند */ } }
+    if (t !== token) return;
+    const ctx = {
+      getRepos, getDb, navigate: (h) => { location.hash = h; }, replace: (h) => location.replace(h),
+      onLeave: (fn) => { cleanup = fn; }, isStale: () => t !== token
+    };
     window.scrollTo(0, 0);
     switch (route.name) {
       case 'home': return renderHome(root, ctx);

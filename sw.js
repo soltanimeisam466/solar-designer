@@ -1,11 +1,13 @@
 // کش آفلاین. با تغییر هر فایل، شماره CACHE را زیاد کنید.
-const CACHE = 'solar-designer-v1-1c';
+const CACHE = 'solar-designer-v1-1d';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'src/app/main.js', 'src/app/styles.css', 'src/app/app.js', 'src/app/router.js',
   'src/features/project/dom.js', 'src/features/project/dialogs.js', 'src/features/project/project_model.js',
   'src/features/project/project_list_view.js',
   'src/features/wizard/wizard_model.js', 'src/features/wizard/wizard_view.js',
+  'src/features/wizard/steps/step1_model.js', 'src/features/wizard/steps/step1_view.js',
+  'src/domain/project/project_rules.js', 'src/core/utilities/numbers.js', 'src/core/utilities/autosaver.js',
   'src/features/diagnostics/diagnostics_view.js',
   'src/database/idb.js', 'src/database/sqlite.js', 'src/database/open.js', 'src/database/db.js',
   'src/database/schema.js', 'src/database/storage.js', 'src/database/adapters/sqljs.js',
