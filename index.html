@@ -10,27 +10,12 @@
   <link rel="stylesheet" href="src/app/styles.css">
 </head>
 <body>
-  <header><h1>Solar Designer - فاز صفر</h1></header>
-  <main>
-    <p>پایه پروژه آماده است (فقط آزمون ذخیره‌سازی، آفلاین و نصب).</p>
-    <section class="card">
-      <h2>وضعیت</h2>
-      <ul id="status"></ul>
-    </section>
-    <section class="card">
-      <h2>آزمون‌ها</h2>
-      <button id="btn-idb">آزمون ذخیره‌سازی (IndexedDB)</button>
-      <button id="btn-sqlite">آزمون SQLite</button>
-      <pre id="log">هنوز آزمون نشده است</pre>
-    </section>
-    <section class="card">
-      <h2>پایگاه دائمی (فاز ۱-الف)</h2>
-      <button id="btn-db-create">ساخت پروژه آزمایشی</button>
-      <button id="btn-db-list">نمایش پروژه‌ها</button>
-      <button id="btn-db-delete">حذف جدیدترین پروژه</button>
-      <pre id="dblog">هنوز آزمون نشده است</pre>
-    </section>
-  </main>
+  <header>
+    <a class="brand" href="#/">Solar Designer</a>
+    <span id="net" class="net"></span>
+  </header>
+  <main id="app"></main>
+  <footer><a href="#/diagnostics">صفحهٔ آزمون‌ها</a></footer>
   <script type="module" src="src/app/main.js"></script>
 </body>
 </html>
