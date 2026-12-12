@@ -42,7 +42,8 @@ export function projectsRepo(db) {
       if (!Number.isInteger(step) || step < 1 || step > 7) throw new ValidationError('wizard_step', 'مرحله باید عدد صحیح ۱ تا ۷ باشد');
       return db.write(() => {
         must(id);
-        db.run('UPDATE projects SET wizard_step = ?, updated_at = ? WHERE id = ?', [step, db.now(), id]);
+        // جابه‌جایی بین مرحله‌ها «ویرایش» حساب نمی‌شود، پس updated_at عوض نمی‌شود.
+        db.run('UPDATE projects SET wizard_step = ? WHERE id = ?', [step, id]);
         return must(id);
       });
     },

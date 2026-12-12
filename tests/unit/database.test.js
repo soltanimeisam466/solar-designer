@@ -86,6 +86,14 @@ test('پروژه: مرحلهٔ ویزارد فقط ۱ تا ۷', async () => {
   await rejects(repos.projects.setWizardStep(p.id, 2.5), ValidationError, 'wizard_step');
 });
 
+test('پروژه: جابه‌جایی مرحلهٔ ویزارد «آخرین ویرایش» را تغییر نمی‌دهد', async () => {
+  const { repos } = await makeDb();
+  const p = await repos.projects.create({ project_name: 'A' });
+  const q = await repos.projects.setWizardStep(p.id, 4);
+  assert.equal(q.wizard_step, 4);
+  assert.equal(q.updated_at, p.updated_at);
+});
+
 test('پمپ و موتور: ذخیره، وضعیت منبع و ادغام آن', async () => {
   const { repos } = await makeDb();
   const p = await repos.projects.create({ project_name: 'A' });

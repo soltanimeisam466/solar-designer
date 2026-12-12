@@ -16,6 +16,7 @@
       const r = { id: ++seq, project_name: name, customer: null, location: null, wizard_step: 1, created_at: now(), updated_at: now() };
       rows.push(r); return r;
     },
+    async setWizardStep(id, n) { if (window.__failStep) throw new Error('disk full'); rows.find((r) => r.id === id).wizard_step = n; return true; },
     async remove(id) { rows.splice(rows.findIndex((r) => r.id === id), 1); return true; }
   };
   window.__failNext = false;

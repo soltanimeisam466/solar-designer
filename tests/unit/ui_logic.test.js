@@ -9,8 +9,10 @@ test('مسیریاب: مسیرهای شناخته‌شده و ناشناخته',
   assert.deepEqual(parseRoute('#'), { name: 'home' });
   assert.deepEqual(parseRoute('#/project/12'), { name: 'project', id: 12 });
   assert.deepEqual(parseRoute('#/project/12/'), { name: 'project', id: 12 });
+  assert.deepEqual(parseRoute('#/project/12/step/5'), { name: 'wizard', id: 12, step: 5 });
+  assert.deepEqual(parseRoute(hrefs.step(3, 7)), { name: 'wizard', id: 3, step: 7 });
   assert.deepEqual(parseRoute('#/diagnostics'), { name: 'diagnostics' });
-  for (const bad of ['#/project/', '#/project/abc', '#/project/-1', '#/project/1/x', '#/foo']) assert.equal(parseRoute(bad).name, 'notfound', bad);
+  for (const bad of ['#/project/', '#/project/abc', '#/project/-1', '#/project/1/x', '#/foo', '#/project/1/step/0', '#/project/1/step/8', '#/project/1/step/x', '#/project/1/step/']) assert.equal(parseRoute(bad).name, 'notfound', bad);
   assert.deepEqual(parseRoute(hrefs.project(7)), { name: 'project', id: 7 });
 });
 

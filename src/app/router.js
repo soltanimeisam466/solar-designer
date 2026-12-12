@@ -1,6 +1,7 @@
 export const hrefs = {
   home: '#/',
   project: (id) => `#/project/${id}`,
+  step: (id, n) => `#/project/${id}/step/${n}`,
   diagnostics: '#/diagnostics'
 };
 
@@ -8,8 +9,10 @@ export function parseRoute(hash) {
   const h = (hash || '').replace(/^#\/?/, '').replace(/\/+$/, '');
   if (h === '') return { name: 'home' };
   if (h === 'diagnostics') return { name: 'diagnostics' };
-  const m = h.match(/^project\/(\d+)$/);
+  let m = h.match(/^project\/(\d+)$/);
   if (m) return { name: 'project', id: Number(m[1]) };
+  m = h.match(/^project\/(\d+)\/step\/([1-7])$/);
+  if (m) return { name: 'wizard', id: Number(m[1]), step: Number(m[2]) };
   return { name: 'notfound' };
 }
 

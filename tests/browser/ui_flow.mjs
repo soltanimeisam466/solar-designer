@@ -18,6 +18,8 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 380, height: 740 }, locale: 'fa-IR' });
 const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 const t = (id) => page.getByTestId(id);
+const faDigit = (k) => '۰۱۲۳۴۵۶۷۸۹'[k];
+const waitStep = (k) => page.waitForFunction((d) => document.querySelector('[data-testid=step-heading]')?.textContent.startsWith(`مرحلهٔ ${d} از`), faDigit(k));
 let n = 0; const step = (s) => console.log(`ok ${++n} - ${s}`);
 
 await page.goto(url);
@@ -40,7 +42,7 @@ await t('name-input').press('Enter');
 await t('project-title').waitFor();
 assert.equal(await t('project-title').textContent(), '<b>چاه</b> شمالی');
 assert.equal(await page.locator('h2 b').count(), 0);
-assert.match(await page.evaluate(() => location.hash), /^#\/project\/1$/); step('ساخت پروژه، رفتن به صفحهٔ پروژه، و نمایش امن متن (بدون اجرای HTML)');
+assert.match(await page.evaluate(() => location.hash), /^#\/project\/1\/step\/1$/); step('ساخت پروژه، رفتن به صفحهٔ پروژه، و نمایش امن متن (بدون اجرای HTML)');
 
 await t('back').click();
 await t('project-list').waitFor();
@@ -64,6 +66,48 @@ assert.deepEqual(await page.locator('.item-title').allTextContents(), ['<b>چا�
 
 await t('delete-project').first().click(); await t('confirm').click();
 await t('empty').waitFor(); step('با حذف آخرین پروژه دوباره حالت خالی نمایش داده می‌شود');
+
+// ---- ویزارد (گام ۱-پ) ----
+await t('new-project').click(); await t('name-input').fill('ویزارد'); await t('submit').click();
+await t('step-heading').waitFor();
+assert.equal(await t('step-dot').count(), 7);
+assert.equal(await page.locator('[aria-current=step]').textContent(), '۱');
+assert.equal(await t('prev').isDisabled(), true);
+assert.match(await t('step-heading').textContent(), /مرحلهٔ ۱ از ۷: مشخصات پروژه و محل اجرا/);
+assert.match(await t('step-body').textContent(), /پیاده‌سازی نشده/); step('ویزارد با هفت مرحله باز می‌شود، «قبلی» در مرحلهٔ ۱ غیرفعال است و وضعیت پیاده‌سازی صریح است');
+
+await t('next').click(); await waitStep(2);
+await t('next').click(); await waitStep(3);
+assert.match(await t('step-heading').textContent(), /مرحلهٔ ۳ از ۷/);
+await t('prev').click(); await waitStep(2);
+assert.equal(await t('save-status').textContent(), 'ذخیره‌شده'); step('بعدی و قبلی بین مرحله‌ها جابه‌جا می‌شوند');
+
+await t('step-dot').nth(4).click(); await waitStep(5);
+assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
+await t('step-dot').nth(6).click(); await waitStep(7);
+assert.equal(await t('next').isDisabled(), true); step('پرش مستقیم با دایره‌ها، «بعدی» در مرحلهٔ ۷ غیرفعال، و بدون اسکرول افقی');
+
+await t('back').click(); await t('project-list').waitFor();
+assert.match(await page.locator('.badge').first().textContent(), /مرحله ۷ از ۷/);
+await t('open-project').first().click(); await t('step-heading').waitFor();
+assert.match(await t('step-heading').textContent(), /مرحلهٔ ۷ از ۷/);
+assert.match(await page.evaluate(() => location.hash), /\/step\/7$/); step('باز کردن دوبارهٔ پروژه به آخرین مرحلهٔ ذخیره‌شده می‌رود و فهرست آن را نشان می‌دهد');
+
+await t('back').click(); await t('project-list').waitFor();
+await page.goBack().catch(() => {});
+await t('step-heading').waitFor();
+await page.goBack(); await t('project-list').waitFor(); step('دکمهٔ بازگشت مرورگر حلقه نمی‌سازد');
+
+await page.goto(url + '#/project/1/step/8'); await t('not-found').waitFor(); step('شمارهٔ مرحلهٔ نامعتبر پیام «پیدا نشد» می‌دهد');
+await page.goto(url + '#/project/999/step/2'); await t('not-found').waitFor(); step('مرحلهٔ پروژهٔ ناموجود پیام «پیدا نشد» می‌دهد');
+
+await page.goto(url); await t('empty').waitFor();
+await t('new-project').click(); await t('name-input').fill('خطای ذخیره'); await t('submit').click(); await t('step-heading').waitFor();
+await page.evaluate(() => { window.__failStep = true; });
+await t('next').click(); await waitStep(2);
+assert.match(await t('save-status').textContent(), /ذخیره نشد/);
+assert.equal(await t('step-body').isVisible(), true); step('خطا در ذخیره پیام می‌دهد ولی ویزارد کار می‌کند');
+await page.evaluate(() => { window.__failStep = false; });
 
 await page.goto(url + '#/project/999'); await t('not-found').waitFor(); step('پروژهٔ ناموجود پیام «پیدا نشد» می‌دهد');
 await page.goto(url + '#/nope'); await t('not-found').waitFor(); step('مسیر ناشناخته پیام «صفحه پیدا نشد» می‌دهد');
